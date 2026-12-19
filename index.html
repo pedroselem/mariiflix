@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mariiflix</title>
+<meta name="claude:search" content="Uma página romântica de declaração de amor, em tela única com rolagem. Abre com uma tela de play, toca uma música e mostra corações flutuando, uma carta escrita letra por letra, uma galeria de fotos, um contador de tempo juntos e um grande eu te amo no final. Cores vermelho, rosa, roxo e azul noite, no estilo de um filme romântico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0718;--ink:#fde8f1;--soft:#e9c6db;--red:#ff2d55;--pink:#ff7eb6;--purple:#8b3dff;--blue:#2b4cff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a0d3d 0%,#140a2b 45%,#0b0718 100%) fixed;color:var(--ink);font:17px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip;text-align:center}
+#hearts{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+main{position:relative;z-index:2}
+section{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 20px;gap:22px}
+h1,h2{font-family:"Great Vibes",cursive;font-weight:400;margin:0;line-height:1.35;padding:.18em .2em .12em;overflow:visible}
+h2{font-size:clamp(46px,12vw,84px);background:linear-gradient(90deg,var(--pink),#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,85,.45))}
+p{margin:0;max-width:34em}
+.kicker{font-size:14px;letter-spacing:.04em;color:var(--soft);opacity:.85}
+.reveal{opacity:0;transform:translateY(40px) scale(.98);transition:opacity 1.2s ease,transform 1.2s ease}
+.reveal.on{opacity:1;transform:none}
+
+/* abertura */
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:radial-gradient(circle at 50% 45%,#3a0b2e 0%,#12081f 60%,#05030c 100%);transition:opacity 1.4s ease,visibility 1.4s}
+#intro.gone{opacity:0;visibility:hidden}
+.logo{font-family:Quicksand;font-weight:700;font-size:clamp(44px,13vw,96px);letter-spacing:.02em;color:var(--red);text-shadow:0 0 30px rgba(255,45,85,.7),0 0 80px rgba(139,61,255,.5)}
+.logo span{color:var(--pink)}
+.play{width:118px;height:118px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff8fb8,var(--red) 55%,#9b0f3a);box-shadow:0 0 0 0 rgba(255,45,85,.6);animation:pulse 1.8s infinite;display:grid;place-items:center}
+.play svg{width:54px;height:54px;margin-left:6px}
+.play:focus-visible{outline:3px solid #fff;outline-offset:6px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,45,85,.6)}70%{box-shadow:0 0 0 36px rgba(255,45,85,0)}100%{box-shadow:0 0 0 0 rgba(255,45,85,0)}}
+.hint{color:var(--soft);font-size:16px}
+
+/* hero */
+#hero h1{font-size:clamp(78px,22vw,170px);color:#fff;text-shadow:0 0 24px var(--red),0 0 60px var(--purple),0 0 110px var(--blue)}
+.typed{min-height:3.4em;font-size:clamp(18px,4.6vw,24px);color:var(--soft)}
+.caret::after{content:"|";animation:blink 1s infinite;color:var(--pink)}
+@keyframes blink{50%{opacity:0}}
+.scrolldown{margin-top:24px;font-size:14px;color:var(--soft);animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(10px)}}
+.bigheart{width:120px;height:120px;animation:beat 1.1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+
+/* carta */
+.letter{width:min(640px,100%);padding:34px 24px;border-radius:28px;background:linear-gradient(160deg,rgba(255,126,182,.14),rgba(139,61,255,.12) 50%,rgba(43,76,255,.12));border:1px solid rgba(255,190,220,.25);box-shadow:0 20px 80px rgba(255,45,85,.18);backdrop-filter:blur(6px)}
+.letter p{margin:0 auto 1em;font-size:clamp(17px,4.4vw,20px);white-space:pre-line;min-height:1.6em}
+.sign{font-family:"Great Vibes";font-size:44px;color:var(--pink)}
+
+/* galeria */
+.gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;width:min(900px,100%);padding:10px 8vw 24px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.slide{flex:0 0 min(78vw,360px);scroll-snap-align:center;margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ph{width:100%;aspect-ratio:4/5;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 2px rgba(255,126,182,.35);display:grid;place-items:center;background:linear-gradient(150deg,#ff2d55,#8b3dff 55%,#2b4cff)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ph-empty{font-family:"Great Vibes";font-size:54px;color:#fff;opacity:.9}
+figcaption{font-size:16px;color:var(--soft)}
+.nav{display:flex;gap:18px;justify-content:center}
+.nav button,.btn{min-width:52px;min-height:52px;border-radius:999px;border:1px solid rgba(255,190,220,.4);background:rgba(255,45,85,.18);color:#fff;font:600 20px Quicksand;cursor:pointer;padding:0 20px}
+.nav button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* contador */
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(560px,100%)}
+.cell{padding:16px 4px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,190,220,.2);display:flex;flex-direction:column;align-items:center}
+.cell b{font-size:clamp(28px,8vw,46px);line-height:1.1;color:#fff;text-shadow:0 0 16px var(--red)}
+.cell span{font-size:13px;color:var(--soft)}
+
+/* motivos */
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;width:min(900px,100%)}
+.reason{perspective:900px;min-height:150px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit}
+.reason .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .8s;transform-style:preserve-3d}
+.reason.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:linear-gradient(140deg,#ff2d55,#b0127a);font-weight:700;font-size:19px}
+.front small{font-weight:400;font-size:13px;opacity:.85;margin-top:6px}
+.back{background:linear-gradient(140deg,#5a1bd6,#2b4cff);transform:rotateY(180deg);font-size:17px}
+
+.tl{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(560px,100%)}
+.ch{width:100%;padding:24px 20px;border-radius:24px;background:linear-gradient(150deg,rgba(255,45,85,.22),rgba(139,61,255,.18));border:1px solid rgba(255,190,220,.25);display:flex;flex-direction:column;align-items:center;gap:6px}
+.ch .when{font-size:13px;color:var(--pink);font-weight:700}
+.ch .what{font-family:"Great Vibes";font-size:40px;line-height:1.1;color:#fff}
+.ch .txt{font-size:16px;color:var(--soft)}
+.tl .dot{width:2px;height:28px;background:linear-gradient(var(--pink),var(--purple))}
+.song{color:var(--pink);font-family:"Great Vibes";font-size:clamp(28px,7vw,40px);line-height:1.3;max-width:20em}
+.redblue{font-family:"Great Vibes";font-size:clamp(40px,11vw,64px);color:#fff}.redblue .r{color:#ff2d55;text-shadow:0 0 18px #ff2d55}.redblue .b{color:#5b8cff;text-shadow:0 0 18px #2b4cff}
+/* final */
+#final h2{font-size:clamp(84px,24vw,200px)}
+.final-sub{font-size:clamp(18px,4.8vw,24px);color:var(--soft)}
+#sound{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,190,220,.35);background:rgba(20,8,35,.7);color:#fff;font:600 14px Quicksand;cursor:pointer;backdrop-filter:blur(6px);display:none}
+#sound.show{display:block}
+#yt{position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none}
+footer{padding:30px 20px 90px;font-size:13px;color:var(--soft);opacity:.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="hearts"></canvas>
+
+<div id="intro">
+  <div class="logo">Marii<span>flix</span></div>
+  <p class="hint">Um filme feito só para você</p>
+  <button class="play" id="playBtn" aria-label="Dar play">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+  </button>
+  <p class="hint">Toque aqui, aumente o som e role devagar</p>
+</div>
+
+<main>
+  <section id="hero">
+    <svg class="bigheart" viewBox="0 0 32 29.6"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7eb6"/><stop offset=".5" stop-color="#ff2d55"/><stop offset="1" stop-color="#8b3dff"/></linearGradient></defs><path fill="url(#g)" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg>
+    <p class="kicker">Mariiflix apresenta</p>
+    <h1>Maria Rita</h1>
+    <p class="typed caret" id="typed"></p>
+    <p class="scrolldown">role para baixo ↓</p>
+  </section>
+
+  <section id="carta">
+    <p class="kicker reveal">Episódio 1</p>
+    <h2 class="reveal">Uma carta pra você</h2>
+    <div class="letter reveal" id="letter">
+      <div id="letterBody"></div>
+      <div class="sign" id="sign" style="opacity:0;transition:opacity 1.5s">Seu querido Red, Pedro</div>
+    </div>
+  </section>
+
+  <section id="fotos">
+    <p class="kicker reveal">Episódio 2</p>
+    <h2 class="reveal">Nossa história em cenas</h2>
+    <div class="gallery reveal" id="gallery" tabindex="0" aria-label="Fotos"></div>
+    <div class="nav reveal"><button id="prev" aria-label="Foto anterior">‹</button><button id="next" aria-label="Próxima foto">›</button></div>
+  </section>
+
+  <section id="capitulos">
+    <p class="kicker reveal">Episódio 3</p>
+    <h2 class="reveal">Nossos capítulos</h2>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section id="tempo">
+    <p class="kicker reveal">Episódio 4</p>
+    <h2 class="reveal">Cada segundo ao seu lado</h2>
+    <p class="reveal" id="since"></p>
+    <div class="count reveal">
+      <div class="cell"><b id="cd">0</b><span>dias</span></div>
+      <div class="cell"><b id="ch">0</b><span>horas</span></div>
+      <div class="cell"><b id="cm">0</b><span>minutos</span></div>
+      <div class="cell"><b id="cs">0</b><span>segundos</span></div>
+    </div>
+    <p class="reveal kicker">e eu quero todos os que ainda vêm</p>
+  </section>
+
+  <section id="motivos">
+    <p class="kicker reveal">Episódio 5</p>
+    <h2 class="reveal">Motivos pra te amar</h2>
+    <p class="reveal kicker">toque em cada cartão</p>
+    <div class="reasons" id="reasons"></div>
+  </section>
+
+  <section id="final">
+    <p class="kicker reveal">Episódio final</p>
+    <h2 class="reveal">Eu te amo</h2>
+    <p class="redblue reveal"><span class="r">Red</span> ♥ <span class="b">Blue</span></p>
+    <p class="final-sub reveal">Hoje, amanhã e em todas as temporadas que a vida quiser nos dar.</p>
+    <p class="song reveal">Sem você eu sou céu sem estrela, mar sem onda, verso sem rima.</p>
+    <button class="btn reveal" id="burst">Toque para receber meu amor ♥</button>
+  </section>
+  <footer>Feito com todo o amor do mundo, para a Mariiflix.</footer>
+</main>
+
+<button id="sound" aria-label="Som">♪ som ligado</button>
+<div id="yt"></div>
+
+<script>
+{
+/* ===== CONFIG: troque aqui ===== */
+const CONFIG = {
+  youtubeId: "iojYDSjKK00", // Adriana Calcanhotto - Fico Assim Sem Você (clipe)
+  startDate: "2024-02-10T22:00:00", // Carnaval de 2024 (troque pela data exata)
+  sinceText: "Desde aquele Carnaval de 2024, você faz meus dias mais bonitos.",
+  photos: [                 // { src: "fotos/1.jpg", caption: "..." }
+    { src: "", caption: "O nosso primeiro capítulo" },
+    { src: "", caption: "Aquele sorriso que me ganhou" },
+    { src: "", caption: "Nós dois, do jeito que eu mais gosto" },
+    { src: "", caption: "Um dia comum que virou inesquecível" },
+    { src: "", caption: "Meu lugar favorito: do seu lado" },
+    { src: "", caption: "Continua..." }
+  ]
+};
+
+const typedLines = [
+  "Sem você, nada fica completo.",
+  "A melhor parte de todos os meus dias.",
+  "O amor da minha vida.",
+  "Minha querida Blue."
+];
+
+const letter = [
+  "Minha querida Blue,",
+  "Eu poderia escrever mil páginas e ainda assim não caberia tudo o que eu sinto por você.",
+  "Quem diria que tudo ia começar num Carnaval, com nós dois fantasiados de homem? Foi o primeiro beijo mais engraçado e mais lindo da história, e desde aquela noite a minha vida ganhou cor, trilha sonora e um motivo a mais pra sorrir todos os dias.",
+  "Depois veio São Tomé das Letras, a nossa primeira viagem. Entre as pedras, o céu e o pôr do sol, eu tive certeza do que já sentia: é com você que eu quero conhecer o mundo.",
+  "Você é o meu sossego nos dias difíceis e a minha festa nos dias bons.",
+  "Quando eu penso no futuro, eu penso em você. Em nós. Nas risadas, nos planos, nos abraços demorados e em cada pequeno momento que só tem graça porque é com você.",
+  "Obrigado por ser exatamente quem você é. Por me escolher, por me aguentar, por me fazer querer ser alguém melhor.",
+  "Se a vida é um filme, você é a minha cena favorita. E eu quero assistir a todas as temporadas ao seu lado.",
+  "Eu te amo. Hoje, amanhã e sempre."
+];
+
+const reasons = [
+  ["Seu sorriso","Ele tem o poder de consertar qualquer dia ruim meu."],
+  ["Seu abraço","É o único lugar do mundo onde eu me sinto em casa de verdade."],
+  ["Seu jeito","Do seu jeitinho, com suas manias, você é perfeita pra mim."],
+  ["Seu coração","Enorme, generoso e o mais bonito que eu já conheci."],
+  ["Nossas risadas","Ninguém me faz rir como você, nem nos momentos mais bobos."],
+  ["Seu olhar","Quando você me olha, eu esqueço o resto do mundo."],
+  ["Seu cuidado","Você cuida de mim de um jeito que ninguém nunca cuidou."],
+  ["Nosso futuro","Porque todos os meus sonhos agora têm você neles."],
+  ["Você inteira","No fim, o motivo é simples: é você. Sempre foi você."]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== corações flutuando ===== */
+const cv = $("hearts"), ctx = cv.getContext("2d");
+let W, H, parts = [];
+const colors = ["#ff2d55","#ff7eb6","#c13bff","#8b3dff","#5b7bff","#ff4f8b"];
+function size(){ W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; }
+size(); addEventListener("resize", size);
+function heart(x, y, s, c, a, r){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(s, s); ctx.globalAlpha = a; ctx.fillStyle = c;
+  ctx.beginPath(); ctx.moveTo(0, 3);
+  ctx.bezierCurveTo(0, 0, -5, -2, -5, 2); ctx.bezierCurveTo(-5, 6, 0, 8, 0, 11);
+  ctx.bezierCurveTo(0, 8, 5, 6, 5, 2); ctx.bezierCurveTo(5, -2, 0, 0, 0, 3);
+  ctx.fill(); ctx.restore();
+}
+function spawn(x, y, burst){
+  const d = devicePixelRatio;
+  parts.push({
+    x: x ?? Math.random() * W, y: y ?? H + 20 * d,
+    vx: burst ? (Math.random() - .5) * 9 * d : (Math.random() - .5) * .4 * d,
+    vy: burst ? -(Math.random() * 9 + 3) * d : -(Math.random() * 1.1 + .4) * d,
+    s: (Math.random() * 2.2 + 1) * d, c: colors[Math.random() * colors.length | 0],
+    a: Math.random() * .5 + .35, r: (Math.random() - .5) * .6, w: Math.random() * 6.28, life: burst ? 1 : 0, burst
+  });
+}
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rate = 0.25;
+function loop(){
+  ctx.clearRect(0, 0, W, H);
+  if (!reduce && Math.random() < rate) spawn();
+  parts = parts.filter(p => p.y > -40 && p.a > .02);
+  for (const p of parts){
+    p.w += .03; p.x += p.vx + Math.sin(p.w) * .5; p.y += p.vy;
+    if (p.burst){ p.vy += .18 * devicePixelRatio; p.a -= .008; }
+    heart(p.x, p.y, p.s, p.c, p.a, p.r + Math.sin(p.w) * .2);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+function burst(cx, cy, n = 60){ for (let i = 0; i < n; i++) spawn(cx * devicePixelRatio, cy * devicePixelRatio, true); }
+
+/* ===== música ===== */
+let musicOn = false, yt = null, synth = null;
+let ytReady = false, wantPlay = false;
+function loadYT(){
+  if (!CONFIG.youtubeId) return;
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player("yt", { width: 200, height: 120, videoId: CONFIG.youtubeId,
+      playerVars: { playsinline: 1, controls: 0, loop: 1, playlist: CONFIG.youtubeId },
+      events: {
+        onReady: e => { ytReady = true; e.target.setVolume(100); if (wantPlay) e.target.playVideo(); },
+        onStateChange: e => { if (e.data === 1 && synth) { synth.ytOn = true; synth.ac.suspend(); } }
+      } });
+  };
+  const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+}
+loadYT();
+/* caixinha de música original (reserva, caso o YouTube não toque) */
+function startSynth(){
+  try{
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const master = ac.createGain(); master.gain.value = .16; master.connect(ac.destination);
+    const notes = [64,67,71,72,71,67, 62,66,69,71,69,66, 60,64,67,69,67,64, 62,66,69,74,72,71];
+    const f = m => 440 * Math.pow(2, (m - 69) / 12);
+    let i = 0, t = ac.currentTime + .1;
+    function tick(){
+      while (t < ac.currentTime + .6){
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f(notes[i % notes.length]);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.4);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.5);
+        if (i % 6 === 0){ const b = ac.createOscillator(), bg = ac.createGain(); b.type = "triangle"; b.frequency.value = f(notes[i % notes.length] - 24);
+          bg.gain.setValueAtTime(.5, t); bg.gain.exponentialRampToValueAtTime(.001, t + 2.6); b.connect(bg); bg.connect(master); b.start(t); b.stop(t + 2.7); }
+        i++; t += .42;
+      }
+    }
+    const id = setInterval(tick, 150); tick();
+    ac.resume();
+    synth = { ac, master, id };
+  }catch(e){}
+}
+function toggleSound(){
+  musicOn = !musicOn;
+  if (yt && yt.pauseVideo){ musicOn ? yt.playVideo() : yt.pauseVideo(); }
+  if (synth && !synth.ytOn){ musicOn ? synth.ac.resume() : synth.ac.suspend(); }
+  $("sound").textContent = musicOn ? "♪ som ligado" : "♪ som desligado";
+}
+
+/* ===== play ===== */
+$("playBtn").addEventListener("click", e => {
+  wantPlay = true;
+  if (ytReady) { yt.unMute && yt.unMute(); yt.playVideo(); }
+  setTimeout(() => { if (!yt || !yt.getPlayerState || yt.getPlayerState() !== 1) startSynth(); }, 2500);
+  musicOn = true; $("sound").classList.add("show");
+  burst(innerWidth / 2, innerHeight / 2, 90);
+  $("intro").classList.add("gone");
+  rate = .45;
+  setTimeout(typeLoop, 900);
+});
+$("sound").addEventListener("click", toggleSound);
+
+/* ===== digitação do topo ===== */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+async function typeLoop(){
+  const el = $("typed");
+  for (let k = 0; ; k = (k + 1) % typedLines.length){
+    const s = typedLines[k];
+    for (let i = 1; i <= s.length; i++){ el.textContent = s.slice(0, i); await sleep(55); }
+    await sleep(2200);
+    for (let i = s.length; i >= 0; i--){ el.textContent = s.slice(0, i); await sleep(22); }
+    await sleep(350);
+  }
+}
+
+/* ===== carta letra por letra ===== */
+let letterDone = false;
+async function writeLetter(){
+  if (letterDone) return; letterDone = true;
+  const body = $("letterBody");
+  for (const para of letter){
+    const p = document.createElement("p"); p.className = "caret"; body.appendChild(p);
+    for (let i = 1; i <= para.length; i++){ p.textContent = para.slice(0, i); await sleep(reduce ? 0 : 28); }
+    p.className = ""; await sleep(380);
+  }
+  $("sign").style.opacity = 1;
+  const r = $("letter").getBoundingClientRect(); burst(innerWidth / 2, r.bottom - 40, 40);
+}
+
+/* ===== galeria ===== */
+$("gallery").innerHTML = CONFIG.photos.map(p => `
+  <figure class="slide"><div class="ph">${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy">` : `<span class="ph-empty">♥</span>`}</div>
+  <figcaption>${esc(p.caption)}</figcaption></figure>`).join("");
+const gal = $("gallery");
+function step(d){ const w = gal.querySelector(".slide").getBoundingClientRect().width + 16; gal.scrollBy({ left: d * w, behavior: "smooth" }); }
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+gal.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+
+/* ===== contador ===== */
+const start = CONFIG.startDate ? new Date(CONFIG.startDate) : null;
+$("since").textContent = start ? (CONFIG.sinceText || "Desde " + start.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) + ", você faz meus dias mais bonitos.") : "Desde o dia em que você chegou, você faz meus dias mais bonitos.";
+function tickCount(){
+  if (!start) return;
+  let s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+  $("cd").textContent = Math.floor(s / 86400); s %= 86400;
+  $("ch").textContent = Math.floor(s / 3600); s %= 3600;
+  $("cm").textContent = Math.floor(s / 60); $("cs").textContent = s % 60;
+}
+if (start){ tickCount(); setInterval(tickCount, 1000); }
+else { document.querySelector(".count").style.display = "none"; }
+
+/* ===== motivos ===== */
+$("reasons").innerHTML = reasons.map((r, i) => `
+  <button class="reason reveal" aria-label="Motivo ${i + 1}"><div class="in">
+    <div class="face front">${i + 1}. ${esc(r[0])}<small>toque ♥</small></div>
+    <div class="face back">${esc(r[1])}</div></div></button>`).join("");
+document.querySelectorAll(".reason").forEach(b => b.addEventListener("click", e => {
+  b.classList.toggle("flip"); burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 14);
+}));
+
+/* ===== final ===== */
+$("burst").addEventListener("click", () => {
+  let n = 0; const id = setInterval(() => { burst(Math.random() * innerWidth, innerHeight * (.3 + Math.random() * .4), 50); if (++n > 6) clearInterval(id); }, 220);
+});
+
+/* ===== capítulos ===== */
+const chapters = [
+  ["Carnaval de 2024","O primeiro beijo","Os dois fantasiados de homem. Não era o roteiro que ninguém imaginava, mas virou a minha cena favorita."],
+  ["A primeira viagem","São Tomé das Letras","Pedras, céu aberto, pôr do sol e você do meu lado. Ali eu soube que queria viajar o mundo com você."],
+  ["Todos os dias","A gente","Risadas, cuidado, saudade e planos. Os dias comuns ficaram especiais só porque são com você."],
+  ["Daqui pra frente","Para sempre","O melhor capítulo ainda está sendo escrito, e eu quero escrever cada página ao seu lado."]
+];
+$("tl").innerHTML = chapters.map(c => `<div class="ch reveal"><span class="when">${esc(c[0])}</span><span class="what">${esc(c[1])}</span><span class="txt">${esc(c[2])}</span></div>`).join('<div class="dot reveal"></div>');
+
+/* ===== aparecer ao rolar ===== */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("on");
+  if (e.target.id === "letter") setTimeout(writeLetter, 600);
+  if (e.target.closest("#final") && e.target.tagName === "H2") burst(innerWidth / 2, innerHeight / 2, 120);
+  io.unobserve(e.target);
+}), { threshold: .25 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
