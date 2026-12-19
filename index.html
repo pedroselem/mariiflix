@@ -80,6 +80,7 @@ figcaption{font-size:16px;color:var(--soft)}
 .tl{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(560px,100%)}
 .ch{width:100%;padding:24px 20px;border-radius:24px;background:linear-gradient(150deg,rgba(255,45,85,.22),rgba(139,61,255,.18));border:1px solid rgba(255,190,220,.25);display:flex;flex-direction:column;align-items:center;gap:6px}
 .ch img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 12%;border-radius:18px;margin-bottom:12px;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.ch img.wide{aspect-ratio:4/3;object-position:50% 30%}
 .ch .when{font-size:13px;color:var(--pink);font-weight:700}
 .ch .what{font-family:"Great Vibes";font-size:40px;line-height:1.1;color:#fff}
 .ch .txt{font-size:16px;color:var(--soft)}
@@ -392,10 +393,11 @@ $("burst").addEventListener("click", () => {
 const chapters = [
   ["Carnaval de 2024","O primeiro beijo","Fantasias trocadas, bigode desenhado e muita risada. Não era o roteiro que ninguém imaginava, mas virou a minha cena favorita.","fotos/carnaval.jpg"],
   ["A primeira viagem","São Thomé das Letras","Pedras, céu aberto, pôr do sol e você do meu lado. Ali eu soube que queria viajar o mundo com você."],
+  ["Janeiro de 2025","Rio de Janeiro","De braços abertos, rindo à toa e voando juntos. Com você do meu lado, até o céu parece perto.","fotos/rio.jpg","wide"],
   ["Todos os dias","A gente","Risadas, cuidado, saudade e planos. Os dias comuns ficaram especiais só porque são com você.","fotos/abraco.jpg"],
   ["Daqui pra frente","Para sempre","O melhor capítulo ainda está sendo escrito, e eu quero te levar no colo por cada página dele.","fotos/colo.jpg"]
 ];
-$("tl").innerHTML = chapters.map(c => `<div class="ch reveal">${c[3] ? `<img src="${esc(c[3])}" alt="${esc(c[1])}" loading="lazy">` : ""}<span class="when">${esc(c[0])}</span><span class="what">${esc(c[1])}</span><span class="txt">${esc(c[2])}</span></div>`).join('<div class="dot reveal"></div>');
+$("tl").innerHTML = chapters.map(c => `<div class="ch reveal">${c[3] ? `<img class="${c[4] ? "wide" : ""}" src="${esc(c[3])}" alt="${esc(c[1])}" loading="lazy">` : ""}<span class="when">${esc(c[0])}</span><span class="what">${esc(c[1])}</span><span class="txt">${esc(c[2])}</span></div>`).join('<div class="dot reveal"></div>');
 
 /* ===== aparecer ao rolar ===== */
 const io = new IntersectionObserver(es => es.forEach(e => {
